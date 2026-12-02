@@ -2,8 +2,7 @@
 drawing.py - draws one step of an algorithm as a picture of bars.
 
 Uses Pillow (Image, ImageDraw, ImageFont) the same way as the Thanksgiving GIF
-sticker notebook: draw rectangles and text on a blank image, one image per
-frame, and save all the frames as an animated GIF.
+sticker notebook: draw rectangles and text on a blank image.
 """
 from PIL import Image, ImageDraw, ImageFont
 
@@ -131,19 +130,3 @@ def draw_legend(draw):
         draw.text((x + 20, y - 1), label, font=FONT_SMALL, fill=TEXT)
         box = draw.textbbox((0, 0), label, font=FONT_SMALL)
         x += 20 + (box[2] - box[0]) + 28
-
-
-def make_gif(steps, title, path):
-    """Save every step as one frame of an animated GIF (Thanksgiving notebook method)."""
-    frames = []
-    for number in range(len(steps)):
-        frames.append(draw_step(steps[number], f"{title} - step {number} of {len(steps) - 1}"))
-    frames[0].save(
-        path,
-        format="GIF",
-        save_all=True,
-        append_images=frames[1:],
-        duration=700,   # milliseconds per frame
-        loop=0,         # repeat forever
-    )
-    return path

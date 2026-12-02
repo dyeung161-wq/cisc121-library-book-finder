@@ -11,7 +11,7 @@ Run it with:   python test_algorithms.py
 from algorithms import (bubble_sort_steps, insertion_sort_steps, selection_sort_steps,
                         merge_sort_steps, quick_sort_steps, linear_search_steps,
                         binary_search_steps, interpolation_search_steps, run_algorithm,
-                        compare_all, parse_numbers, ALGORITHMS, SORT_NAMES, SEARCH_NAMES,
+                        parse_numbers, ALGORITHMS, SORT_NAMES, SEARCH_NAMES,
                         PRESETS)
 
 passed = 0
@@ -202,10 +202,88 @@ check(run_algorithm("Bubble Sort", "", "")[1] != "", "empty list is rejected")
 check(run_algorithm("Bubble Sort", ", ".join(["1"] * 17), "")[1] != "", "17 numbers rejected")
 check(run_algorithm("Binary Search", "1, 2, 3", "")[1] != "", "search without a target")
 check(run_algorithm("Binary Search", "1, 2, 3", "x")[1] != "", "non-number target")
-check("Bubble Sort" in compare_all("6, 5, 3, 1", "3"), "compare table builds")
 for preset_name in PRESETS:
     name, list_text, target_text = PRESETS[preset_name]
     steps, error = run_algorithm(name, list_text, target_text)
     check(error == "" and len(steps) > 1, f"preset runs: {preset_name}")
+
+# ------------------------------------------------------------
+# 3. The game (game.py)
+# ------------------------------------------------------------
+from game import (LEVELS, START_LIVES, POINTS, BONUS, play, level_steps, level_questions,
+                  before_step, current_question, question_text, max_score, hearts)
+
+
+def right_answer(level, question):
+    steps, k, before = current_question(level, question)
+    answer = steps[k]["checkpoint"]["answer"]
+    if steps[k]["checkpoint"]["type"] == "list":
+        return ", ".join([str(v) for v in answer])
+    return str(answer)
+
+
+def wrong_answer(level, question):
+    steps, k, before = current_question(level, question)
+    if steps[k]["checkpoint"]["type"] == "list":
+        return "999"
+    return "-999"
+
+
+check(len(LEVELS) == 8, "8 levels")
+for level in range(1, len(LEVELS) + 1):
+    steps = level_steps(level)
+    questions = level_questions(level)
+    check(1 <= len(questions) <= 3, f"level {level} has 1-3 questions")
+    for k in questions:
+        check(steps[k]["checkpoint"] is not None, f"level {level} question is a checkpoint")
+        before = before_step(steps, k)
+        check(before < k, "the 'right now' picture comes before the answer")
+        if steps[k]["checkpoint"]["type"] == "list" and LEVELS[level - 1]["name"] in [
+                "Bubble Sort", "Insertion Sort", "Selection Sort"]:
+            check(steps[k]["checkpoint"]["answer"] == steps[k]["list"],
+                  "quadratic-sort answer = the list at that step")
+    for question in range(1, len(questions) + 1):
+        check("Question" in question_text(level, question), "question text builds")
+
+# A perfect game: every answer right -> win with full lives and the top score.
+level, question, lives, score, mistakes = 1, 1, START_LIVES, 0, 0
+answers_given = 0
+outcome = ""
+while outcome != "win":
+    r = play(level, question, lives, score, mistakes, right_answer(level, question))
+    check(r["outcome"] in ["right", "win"], f"right answer marked right at level {level}")
+    level, question, lives, score, mistakes = (r["level"], r["question"], r["lives"],
+                                               r["score"], r["mistakes"])
+    outcome = r["outcome"]
+    answers_given += 1
+    check(answers_given < 100, "the game ends")
+check(lives == START_LIVES and score == max_score(), "perfect run: full lives, top score")
+check(max_score() == POINTS * 23 + BONUS * 8, "top score = 23 questions x 10 + 8 bonuses")
+check(play(level, question, lives, score, mistakes, "1")["outcome"] == "win",
+      "after winning, Submit just says you won")
+
+# Three wrong answers -> game over, and the game stays over.
+level, question, lives, score, mistakes = 1, 1, START_LIVES, 0, 0
+for n in range(START_LIVES):
+    r = play(level, question, lives, score, mistakes, wrong_answer(level, question))
+    level, question, lives, score, mistakes = (r["level"], r["question"], r["lives"],
+                                               r["score"], r["mistakes"])
+check(r["outcome"] == "game over" and lives == 0 and score == 0, "3 wrong answers = game over")
+check(play(level, question, 0, score, mistakes, "1")["outcome"] == "game over",
+      "a finished game stays finished")
+
+# A mistake loses the flawless bonus but the level still counts.
+r = play(1, 1, 3, 0, 0, wrong_answer(1, 1))
+r = play(r["level"], r["question"], r["lives"], r["score"], r["mistakes"], right_answer(1, 2))
+r = play(r["level"], r["question"], r["lives"], r["score"], r["mistakes"], right_answer(1, 3))
+check(r["level"] == 2 and r["score"] == 2 * POINTS and r["lives"] == 2,
+      "level 1 with one mistake: 20 points, no bonus, 2 lives")
+
+# Bad input costs nothing.
+for bad in ["", "   ", "abc", "1, two"]:
+    r = play(4, 1, 2, 30, 0, bad)
+    check(r["outcome"] == "unreadable" and r["lives"] == 2 and r["score"] == 30
+          and r["question"] == 1, f"unreadable answer '{bad}' costs no life")
+check(hearts(1) == "❤️🤍🤍", "hearts")
 
 print(f"All {passed} checks passed.")
