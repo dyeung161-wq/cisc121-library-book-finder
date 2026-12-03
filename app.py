@@ -1,146 +1,231 @@
-"""
-app.py - Next Move: a 3-lives game about the CISC 121 searching and sorting algorithms.
-
-The Gradio interface (Lecture 12). The game rules live in game.py.
-
-Run it with:   python app.py
-"""
-import gradio as gr
-
-from game import (LEVELS, START_LIVES, hearts, current_question, question_text, play,
-                  max_score)
-from drawing import draw_step
+import gradio as gr #import gradio to build the web interface
 
 
-# ------------------------------------------------------------
-# Small helpers
-# ------------------------------------------------------------
-def read_number(text, default):
-    """Read a whole number from a textbox (or use the default if it isn't one)."""
-    try:
-        return int(text)
-    except ValueError:
-        return default
+# Bubble Sort
+
+def bubble_sort(a):
+    a = a.copy() #work on a copy so the original list is not changed
+    steps = [] #store the list after every pass
+    n = len(a) #get number of elements in list
+    swapped = True #keep going while the last pass made a swap
+
+    while swapped:
+        swapped = False #no swaps yet in this pass
+        for i in range(n - 1): #compare each pair of neighbours
+            if a[i] > a[i + 1]: #check if the pair is in the wrong order
+                a[i], a[i + 1] = a[i + 1], a[i] #swap the pair
+                swapped = True #remember that a swap happened
+        n -= 1 #largest value is now at the end, so skip it next pass
+        steps.append(a.copy()) #save the list after this pass
+
+    return steps #return the list after every pass
 
 
-def banner(level, lives, score):
-    """The status line at the top of the game."""
-    if lives <= 0:
-        return f"## 💀 Game over · Score: {score}"
-    if level > len(LEVELS):
-        return f"## 🏆 You win! · {hearts(lives)} · Score: {score} / {max_score()}"
-    info = LEVELS[level - 1]
-    return (f"## Level {level} of {len(LEVELS)}: {info['name']}  ·  {hearts(lives)}  ·  "
-            f"Score: {score}\n_Example from {info['source']}_")
+# Insertion Sort
+
+def insertion_sort(a):
+    a = a.copy() #work on a copy so the original list is not changed
+    steps = [] #store the list after every insertion
+
+    for i in range(1, len(a)): #take each element after the first
+        x = a[i] #value to insert into the sorted part on the left
+        j = i - 1 #start comparing with the element just left of it
+        while j >= 0 and a[j] > x: #shift bigger values one place right
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = x #insert x into its correct position
+        steps.append(a.copy()) #save the list after this insertion
+
+    return steps #return the list after every insertion
 
 
-def now_picture(level, question):
-    """Picture of the list right before the current question (no answers shown)."""
-    steps, k, before = current_question(level, question)
-    return draw_step(steps[before], f"Level {level}: {LEVELS[level - 1]['name']} - right now")
+# Selection Sort
+
+def selection_sort(a):
+    a = a.copy() #work on a copy so the original list is not changed
+    steps = [] #store the list after every pass
+
+    for i in range(len(a) - 1): #position to fill with the next smallest value
+        min_index = i #assume the smallest value is at position i
+        for j in range(i + 1, len(a)): #look through the unsorted part
+            if a[j] < a[min_index]: #found a smaller value
+                min_index = j #remember where it is
+        a[i], a[min_index] = a[min_index], a[i] #swap smallest value into position i
+        steps.append(a.copy()) #save the list after this pass
+
+    return steps #return the list after every pass
 
 
-# ------------------------------------------------------------
-# Button functions
-# ------------------------------------------------------------
-def new_game():
-    """Start (or restart) at Level 1 with full lives."""
-    level = 1
-    question = 1
-    return (banner(level, START_LIVES, 0), now_picture(level, question), None,
-            question_text(level, question), "Good luck! 🍀", "",
-            str(level), str(question), str(START_LIVES), "0", "0")
+# Linear Search
+
+def linear_search(a, target):
+    steps = [] #store every index that gets checked
+
+    for i in range(len(a)): #check each element from left to right
+        steps.append(i) #remember this index was checked
+        if a[i] == target: #stop as soon as the target is found
+            break
+
+    return steps #return every index checked
 
 
-def submit(answer_text, level_text, question_text_box, lives_text, score_text, mistakes_text):
-    level = read_number(level_text, 1)
-    question = read_number(question_text_box, 1)
-    lives = read_number(lives_text, START_LIVES)
-    score = read_number(score_text, 0)
-    mistakes = read_number(mistakes_text, 0)
+# Binary Search
 
-    result = play(level, question, lives, score, mistakes, answer_text)
-    outcome = result["outcome"]
+def binary_search(a, target):
+    steps = [] #store every middle index that gets checked
+    low = 0 #set starting position for binary search
+    high = len(a) - 1 #set ending position for binary search
 
-    # The picture of the step the answer was about (the "reveal").
-    reveal = None
-    if result["reveal"] != -1:
-        reveal = draw_step(result["steps"][result["reveal"]],
-                           f"Level {level}: {LEVELS[level - 1]['name']} - the answer")
+    while low <= high: #continue searching while range is valid
+        mid = (low + high) // 2 #find middle position
+        steps.append(mid) #remember this index was checked
+        if a[mid] == target: #target found
+            break
+        elif a[mid] < target: #target is bigger, so search the right half
+            low = mid + 1
+        else: #target is smaller, so search the left half
+            high = mid - 1
 
-    new_level = result["level"]
-    new_question = result["question"]
-    new_lives = result["lives"]
-    new_score = result["score"]
-
-    if outcome == "unreadable":
-        # Nothing changes: keep the answer so it can be fixed.
-        return (banner(level, lives, score), now_picture(level, question), None,
-                question_text(level, question), result["feedback"], answer_text,
-                level_text, question_text_box, lives_text, score_text, mistakes_text)
-
-    if outcome == "game over" or outcome == "win":
-        if reveal is None:
-            # The game had already ended before this click.
-            now = None
-        else:
-            now = draw_step(result["steps"][result["reveal"]], "Final position")
-        next_question = "Press **Play again** to start a new game."
-    else:
-        now = now_picture(new_level, new_question)
-        next_question = question_text(new_level, new_question)
-
-    return (banner(new_level, new_lives, new_score), now, reveal, next_question,
-            result["feedback"], "", str(new_level), str(new_question), str(new_lives),
-            str(new_score), str(result["mistakes"]))
+    return steps #return every index checked
 
 
-# ------------------------------------------------------------
-# The interface
-# ------------------------------------------------------------
-INTRO = f"""
-# 🎮 Next Move
-**Can you think like an algorithm?** Each level is one searching or sorting algorithm from
-CISC 121, run on a worked example from the lectures. Look at the list, then predict what the
-algorithm does **next**.
+# Read Input
 
-- You have **{START_LIVES} lives**. A wrong answer costs one, and at zero it's game over.
-- **+10** for every right answer, and a **+20 bonus** for a level with no mistakes.
-- After every answer you see the real step and **why** it happens.
-- Clear all {len(LEVELS)} levels to win (top score: {max_score()}).
-"""
+def read_numbers(text):
+    numbers = [] #store the numbers the user typed
 
-with gr.Blocks(title="Next Move") as demo:
-    gr.Markdown(INTRO)
-    start_button = gr.Button("▶ Start / Play again", variant="primary")
-    status = gr.Markdown("## Press **Start** to begin")
+    for piece in text.replace(",", " ").split(): #split on commas and spaces
+        if not piece.isdigit(): #only whole numbers are allowed
+            return None
+        numbers.append(int(piece))
 
-    with gr.Row():
-        now_image = gr.Image(label="Right now (before the next move)", type="pil")
-        reveal_image = gr.Image(label="Your last answer, revealed", type="pil")
+    return numbers #return list of numbers
 
-    question_box = gr.Markdown()
-    with gr.Row():
-        answer_box = gr.Textbox(label="Your answer")
-        submit_button = gr.Button("Submit", variant="primary")
+
+# Run Algorithm
+
+def run(algorithm, numbers_text, target_text):
+    a = read_numbers(numbers_text) #turn the text into a list of numbers
+
+    #check the list is usable
+    if a is None or len(a) < 2 or len(a) > 10:
+        return a, [], "Type 2 to 10 whole numbers, e.g. 6, 5, 3, 1"
+    for x in a:
+        if x < 1 or x > 20: #keep the bars short enough to fit on screen
+            return a, [], "Use numbers from 1 to 20."
+
+    #run the chosen sort
+    if algorithm == "Bubble Sort":
+        return a, bubble_sort(a), ""
+    if algorithm == "Insertion Sort":
+        return a, insertion_sort(a), ""
+    if algorithm == "Selection Sort":
+        return a, selection_sort(a), ""
+
+    #searches also need a target
+    if not target_text.strip().isdigit():
+        return a, [], "Searches need a target: type the whole number to look for."
+    target = int(target_text)
+
+    if algorithm == "Linear Search":
+        return a, linear_search(a, target), ""
+
+    #binary search only works on a sorted list
+    in_order = a.copy()
+    in_order.sort()
+    if a != in_order:
+        return a, [], f"Binary Search needs a sorted list. Try this one: {in_order}"
+    return a, binary_search(a, target), ""
+
+
+# Draw Bars
+
+def draw_bars(a, checked):
+    lines = [] #store one line of blocks per number
+
+    for i in range(len(a)):
+        block = "🟦" #normal number
+        if i == checked:
+            block = "🟧" #the number being checked by a search
+        lines.append(f"`{i}` " + block * a[i] + f" {a[i]}") #index, bar, value
+
+    return "  \n".join(lines) #each bar on its own line
+
+
+# Simulate
+
+def simulate(algorithm, numbers_text, target_text):
+    a, steps, error = run(algorithm, numbers_text, target_text)
+    if error:
+        return error #show the input problem instead of crashing
+
+    text = f"### Start: {a}\n" + draw_bars(a, -1) #show the starting list
+
+    #sorts: show the list after every pass
+    if "Sort" in algorithm:
+        for p in range(len(steps)):
+            text += f"\n\n### Pass {p + 1}: {steps[p]}\n" + draw_bars(steps[p], -1)
+        return text + f"\n\n## ✅ Sorted in {len(steps)} passes: {steps[-1]}"
+
+    #searches: show every index that was checked
+    for s in range(len(steps)):
+        i = steps[s] #index checked in this step
+        text += f"\n\n### Step {s + 1}: check index {i} (value {a[i]})\n" + draw_bars(a, i)
+
+    last = steps[-1] #the last index checked
+    if a[last] == int(target_text):
+        return text + f"\n\n## ✅ Found {a[last]} at index {last} after {len(steps)} checks"
+    return text + f"\n\n## ❌ Not found (-1) after {len(steps)} checks"
+
+
+# Check Prediction
+
+def check(algorithm, numbers_text, target_text, answer):
+    a, steps, error = run(algorithm, numbers_text, target_text)
+    if error:
+        return error #show the input problem instead of crashing
+
+    correct = steps[0] #the right answer is step 1
+    guess = read_numbers(answer) #turn the answer into numbers
+    if guess is None or len(guess) == 0:
+        return "Type your prediction as whole numbers, e.g. 5, 3, 1"
+
+    #a search's step 1 is one index, not a list
+    if "Search" in algorithm and len(guess) == 1:
+        guess = guess[0]
+
+    if guess == correct:
+        return f"### ✅ Correct! Step 1 is {correct}. Press Simulate to see every step."
+    return (f"### ❌ Not quite. You said {guess}, but step 1 is {correct}. "
+            "Press Simulate to see why.")
+
+
+# Interface
+
+with gr.Blocks(title="Sort & Search Simulator") as demo:
+    gr.Markdown("# 🔎 Sort & Search Simulator\n"
+                "Practise the CISC 121 searching and sorting algorithms.\n\n"
+                "1. Pick an algorithm and type some numbers (and a target for searches).\n"
+                "2. **Predict step 1**: the list after pass 1 for a sort, or the first index "
+                "checked for a search. Then press **Check my prediction**.\n"
+                "3. Press **Simulate** to watch every step.")
+
+    algorithm = gr.Dropdown(choices=["Bubble Sort", "Insertion Sort", "Selection Sort",
+                                     "Linear Search", "Binary Search"],
+                            value="Bubble Sort", label="Algorithm")
+    numbers = gr.Textbox(label="Numbers (2 to 10 whole numbers from 1 to 20)",
+                         value="6, 5, 3, 1, 8, 7, 2, 4")
+    target = gr.Textbox(label="Target (searches only)")
+
+    answer = gr.Textbox(label="Your prediction for step 1")
+    check_button = gr.Button("Check my prediction")
     feedback = gr.Markdown()
 
-    # The game's memory lives in these boxes (the player can see but not edit them).
-    with gr.Row():
-        level_box = gr.Textbox(label="Level", value="1", interactive=False)
-        question_number_box = gr.Textbox(label="Question", value="1", interactive=False)
-        lives_box = gr.Textbox(label="Lives", value=str(START_LIVES), interactive=False)
-        score_box = gr.Textbox(label="Score", value="0", interactive=False)
-        mistakes_box = gr.Textbox(label="Mistakes this level", value="0", interactive=False)
+    simulate_button = gr.Button("Simulate")
+    output = gr.Markdown()
 
-    gr.Markdown("**Colours:** orange = being compared · red = just moved · green = sorted / "
-                "found · grey = outside low..high")
+    #connect the buttons to the functions
+    check_button.click(fn=check, inputs=[algorithm, numbers, target, answer], outputs=feedback)
+    simulate_button.click(fn=simulate, inputs=[algorithm, numbers, target], outputs=output)
 
-    # Wire the buttons to the functions: Button.click(fn, inputs, outputs)
-    state_boxes = [level_box, question_number_box, lives_box, score_box, mistakes_box]
-    screen = [status, now_image, reveal_image, question_box, feedback, answer_box]
-    start_button.click(fn=new_game, inputs=[], outputs=screen + state_boxes)
-    submit_button.click(fn=submit, inputs=[answer_box] + state_boxes,
-                        outputs=screen + state_boxes)
-
-demo.launch(theme=gr.themes.Soft())
+demo.launch(theme=gr.themes.Soft()) #run the app
