@@ -4,6 +4,7 @@
 
 A simple interactive app for practising the searching and sorting algorithms from CISC 121.
 Predict what an algorithm does first, check your prediction, then watch every step as a bar chart.
+Then use the **Library Book Finder** to see why sorting a shelf first makes finding books faster.
 
 ## Features
 
@@ -15,6 +16,14 @@ Predict what an algorithm does first, check your prediction, then watch every st
   then get instant ✅ / ❌ feedback with the correct answer.
 - **Results:** how many passes the sort took, or where the search found the target (or -1 if it is
   not in the list) and how many checks it needed.
+- **📚 Library Book Finder:** find a book on a shelf of call numbers, three ways in a row:
+  1. Linear Search on the messy, unsorted shelf, checking one book at a time
+  2. Sort the shelf once with Selection Sort, which always costs n(n-1)/2 comparisons
+  3. Binary Search on the sorted shelf, halving it each check
+
+  Each check shows the shelf with the book being looked at highlighted (📙). A table then compares
+  the number of checks. The app also works out how many look-ups it takes before sorting the shelf
+  pays off. This is the real trade-off between sorting first and searching fast.
 - **Input checks:** a clear message for letters, too few or too many numbers, numbers outside 1–20,
   a missing target, or Binary Search on an unsorted list (it suggests the sorted version).
 
@@ -37,9 +46,12 @@ Then open the link Gradio prints (usually http://127.0.0.1:7860) in your browser
    Searches also need a **target**.
 2. Type your prediction for step 1 and press **Check my prediction**.
 3. Press **Simulate** to see every step and the result.
+4. In **Library Book Finder**, type the call numbers on a shelf (2–15 whole numbers) and the book
+   to find, then press **Find the book**.
 
 The whole app is one file, `app.py`. It has one function per algorithm, plus functions for reading
-the input, drawing the bars, simulating and checking a prediction, and the Gradio interface at the end.
+the input, drawing the bars and the shelf, simulating, checking a prediction, and finding a book.
+The Gradio interface comes at the end.
 
 ## Lessons Learned
 

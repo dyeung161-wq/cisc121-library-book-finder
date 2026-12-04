@@ -200,6 +200,79 @@ def check(algorithm, numbers_text, target_text, answer):
             "Press Simulate to see why.")
 
 
+# Draw Shelf
+
+def draw_shelf(shelf, checked):
+    books = [] #store one book label per spot on the shelf
+
+    for i in range(len(shelf)):
+        if i == checked:
+            books.append(f"📙**{shelf[i]}**") #the book being checked
+        else:
+            books.append(f"📘{shelf[i]}") #a normal book
+
+    return " ".join(books) #show the whole shelf on one line
+
+
+# Search Story
+
+def search_story(shelf, steps, target):
+    text = "" #store one line per check
+
+    for s in range(len(steps)):
+        i = steps[s] #spot checked in this step
+        text += f"\n\nCheck {s + 1}: spot {i} has call number {shelf[i]}  \n" + draw_shelf(shelf, i)
+
+    last = steps[-1] #the last spot checked
+    if shelf[last] == target:
+        return text + f"\n\n**✅ Found book {target} on spot {last} after {len(steps)} checks**"
+    return text + f"\n\n**❌ Book {target} is not on the shelf ({len(steps)} checks)**"
+
+
+# Library Book Finder
+
+def find_book(shelf_text, target_text):
+    shelf = read_numbers(shelf_text) #turn the text into a list of call numbers
+
+    #check the input is usable
+    if shelf is None or len(shelf) < 2 or len(shelf) > 15:
+        return "Type 2 to 15 whole call numbers, e.g. 512, 108, 730"
+    if not target_text.strip().isdigit():
+        return "Type the call number of the book to find."
+    target = int(target_text)
+
+    #1. search the unsorted shelf one book at a time
+    linear_steps = linear_search(shelf, target)
+    text = "## 1. Unsorted shelf: Linear Search" + search_story(shelf, linear_steps, target)
+
+    #2. sort the shelf once with selection sort
+    sorted_shelf = selection_sort(shelf)[-1] #the shelf after the last pass
+    n = len(shelf) #number of books
+    sort_cost = n * (n - 1) // 2 #selection sort always makes n(n-1)/2 comparisons
+    text += (f"\n\n## 2. Sort the shelf once (Selection Sort: {sort_cost} comparisons)\n"
+             + draw_shelf(sorted_shelf, -1))
+
+    #3. search the sorted shelf by halving it each time
+    binary_steps = binary_search(sorted_shelf, target)
+    text += "\n\n## 3. Sorted shelf: Binary Search" + search_story(sorted_shelf, binary_steps, target)
+
+    #4. compare the two searches
+    saved = len(linear_steps) - len(binary_steps) #checks saved by binary search
+    text += (f"\n\n## 📊 The trade-off\n"
+             f"| Search | Checks |\n| --- | --- |\n"
+             f"| Linear Search, unsorted shelf | {len(linear_steps)} |\n"
+             f"| Binary Search, sorted shelf | {len(binary_steps)} |\n\n")
+    if saved > 0:
+        searches = sort_cost // saved + 1 #searches needed before sorting pays off
+        text += (f"Binary Search saved **{saved} checks**, but sorting cost **{sort_cost} comparisons** "
+                 f"first. Sorting pays off once you look up about **{searches} books** like this one. "
+                 "That's why real libraries keep their shelves sorted.")
+    else:
+        text += ("This time Linear Search was just as fast, because the book was near the front. "
+                 "On long shelves, Binary Search (O(log n)) beats Linear Search (O(n)).")
+    return text
+
+
 # Interface
 
 with gr.Blocks(title="Sort & Search Simulator") as demo:
@@ -224,8 +297,18 @@ with gr.Blocks(title="Sort & Search Simulator") as demo:
     simulate_button = gr.Button("Simulate")
     output = gr.Markdown()
 
+    gr.Markdown("## 📚 Library Book Finder\n"
+                "Find a book on a shelf of call numbers. First search the messy shelf one book "
+                "at a time, then sort it once and use Binary Search. Is sorting worth it?")
+    shelf = gr.Textbox(label="Call numbers on the shelf (2 to 15 whole numbers)",
+                       value="512, 108, 730, 245, 901, 333, 667, 150, 804, 421")
+    book = gr.Textbox(label="Call number of the book to find", value="667")
+    find_button = gr.Button("Find the book")
+    library_output = gr.Markdown()
+
     #connect the buttons to the functions
     check_button.click(fn=check, inputs=[algorithm, numbers, target, answer], outputs=feedback)
     simulate_button.click(fn=simulate, inputs=[algorithm, numbers, target], outputs=output)
+    find_button.click(fn=find_book, inputs=[shelf, book], outputs=library_output)
 
 demo.launch(theme=gr.themes.Soft()) #run the app
