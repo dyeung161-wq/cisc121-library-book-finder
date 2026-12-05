@@ -1,6 +1,6 @@
-# 📚 Library Book Finder
+# Library Book Finder
 
-**🎬 Demo video:** _(add your 30–120 second video link here)_
+**Demo video:** _(add your 30–120 second video link here)_
 
 An interactive simulator for the searching and sorting algorithms from CISC 121, set in a library.
 You pick a shelf of books (call numbers) and a book to find. The app then shows, step by step, how
@@ -13,7 +13,7 @@ long it takes to find the book on a messy shelf, and how much faster it gets aft
   2. **Selection Sort** (Lecture 11) sorts the shelf once. It always costs n(n-1)/2 comparisons.
   3. **Binary Search** (Lecture 10) on the sorted shelf, halving it with every check.
 - **Step-by-step shelf picture:** every check shows the whole shelf with the book being looked at
-  highlighted (📙), so you can see Linear Search walk along the shelf while Binary Search jumps to
+  shown in bold, so you can see Linear Search walk along the shelf while Binary Search jumps to
   the middle.
 - **The trade-off:** a table compares the number of checks for both searches. The app also works
   out how many look-ups it takes before sorting the shelf first pays off. This is the Big-O idea

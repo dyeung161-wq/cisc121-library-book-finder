@@ -56,9 +56,9 @@ def draw_shelf(shelf, checked):
 
     for i in range(len(shelf)):
         if i == checked:
-            books.append(f"📙**{shelf[i]}**") #the book being checked
+            books.append(f"**[{shelf[i]}]**") #the book being checked, in bold
         else:
-            books.append(f"📘{shelf[i]}") #a normal book
+            books.append(f"[{shelf[i]}]") #a normal book
 
     return " ".join(books) #show the whole shelf on one line
 
@@ -74,8 +74,8 @@ def search_story(shelf, steps, target):
 
     last = steps[-1] #the last spot checked
     if shelf[last] == target:
-        return text + f"\n\n**✅ Found book {target} on spot {last} after {len(steps)} checks**"
-    return text + f"\n\n**❌ Book {target} is not on the shelf ({len(steps)} checks)**"
+        return text + f"\n\n**Found book {target} on spot {last} after {len(steps)} checks**"
+    return text + f"\n\n**Book {target} is not on the shelf ({len(steps)} checks)**"
 
 
 # Read Input
@@ -120,7 +120,7 @@ def find_book(shelf_text, target_text):
 
     #4. compare the two searches
     saved = len(linear_steps) - len(binary_steps) #checks saved by binary search
-    text += (f"\n\n## 📊 The trade-off\n"
+    text += (f"\n\n## The trade-off\n"
              f"| Search | Checks |\n| --- | --- |\n"
              f"| Linear Search, unsorted shelf | {len(linear_steps)} |\n"
              f"| Binary Search, sorted shelf | {len(binary_steps)} |\n\n")
@@ -138,7 +138,7 @@ def find_book(shelf_text, target_text):
 # Interface
 
 with gr.Blocks(title="Library Book Finder") as demo:
-    gr.Markdown("# 📚 Library Book Finder\n"
+    gr.Markdown("# Library Book Finder\n"
                 "Find a book on a shelf of call numbers. First search the messy shelf one book "
                 "at a time (Linear Search), then sort it once (Selection Sort) and search it by "
                 "halving (Binary Search). **Is sorting worth it?**")
