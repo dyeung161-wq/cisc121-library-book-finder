@@ -50,15 +50,15 @@ comes at the end.
 
 ## Lessons Learned
 
-_(Write this section in your own words.)_
+I learned that Binary Search is only efficient after sorting the shelf, and sorting has its own cost. The trade-off table showed this clearly: Binary Search saved 3 checks, but Selection Sort required 45 comparisons. I also learned that Big-O differences like O(n) and O(log n) matter much more with larger lists or repeated searches than with just 10 books. Building the project taught me to keep things simple, test different inputs, and make sure I understand and can explain every line of AI-assisted code.
 
 ## Opportunities
 
-_(Write this section in your own words.)_
+In the future, I could add a quiz mode where users predict how many checks Binary Search will need before seeing the answer. I could also include more sorting and searching algorithms from class, such as Insertion Sort, Bubble Sort, and Merge Sort. The visual experience could improve with a real shelf image or an animation showing each comparison. Finally, I could deploy the app on Hugging Face Spaces so others can access it through a public link.
 
 ## Wins
 
-_(Write this section in your own words.)_
+I am proud that the app works from start to finish and handles incorrect inputs without crashing. I took an abstract concept like Big-O and made it easier to understand through a simple library shelf example. The entire app is only 155 lines in one file, making it easy to read and explain. I also used the same algorithm approaches and commenting style taught in class, while successfully building a working Gradio interface around them.
 
 ## AI Use Disclosure
 
