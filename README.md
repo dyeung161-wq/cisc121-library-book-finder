@@ -1,6 +1,6 @@
 # Library Book Finder
 
-**Demo video:** _(add your 30–120 second video link here)_
+**Demo video:** [Project-Demo-Final.mp4](https://github.com/dyeung161-wq/cisc121-library-book-finder/blob/main/Project-Demo-Final.mp4)
 
 An interactive simulator for the searching and sorting algorithms from CISC 121, set in a library.
 You pick a shelf of books (call numbers) and a book to find. The app then shows, step by step, how
