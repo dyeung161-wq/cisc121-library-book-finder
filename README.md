@@ -50,7 +50,7 @@ comes at the end.
 
 ## Lessons Learned
 
-I learned that Binary Search is only efficient after sorting the shelf, and sorting has its own cost. The trade-off table showed this clearly: Binary Search saved 3 checks, but Selection Sort required 45 comparisons. I also learned that Big-O differences like O(n) and O(log n) matter much more with larger lists or repeated searches than with just 10 books. Building the project taught me to keep things simple, test different inputs, and make sure I understand and can explain every line of AI-assisted code.
+I learned that Binary Search is only efficient after sorting the shelf, and sorting has its own cost. The trade-off table showed this clearly: Binary Search saved 3 checks, but Selection Sort required 45 comparisons. I also learned that Big-O differences like O(n) and O(log n) matter much more with larger lists or repeated searches than with just 10 books. Building the project taught me to keep things simple and test different inputs.
 
 ## Opportunities
 
