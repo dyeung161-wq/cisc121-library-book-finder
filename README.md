@@ -63,6 +63,4 @@ I am proud that the app works from start to finish and handles incorrect inputs 
 ## AI Use Disclosure
 
 This project used AI assistance, which is permitted for the CISC 121 project (Level 4).
-_(Describe here which tool you used, what it did, and what you did yourself. For example:
-the code was generated with Claude, an AI assistant, restricted to concepts taught in CISC 121
-lectures and practice notebooks; I reviewed, tested and can explain every part.)_
+I used Claude (Anthropic) to check which concepts and constructs my course notes cover, and to point out bugs in my code. I also used Claude to look up new functions/terms that are not taught in this course (ex. text.split()). It also wrote test cases for my code, and to assemble the Colab notebook, the GitHub repository and this report.
